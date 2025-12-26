@@ -1530,6 +1530,23 @@ ngx_http_process_request_headers(ngx_event_t *rev)
                            "http header: \"%V: %V\"",
                            &h->key, &h->value);
 
+            // >>> START OF PROPOSED ADDITION <<<
+            // Check for the "X-Turn-Around" header
+            if (h->key.len == sizeof("X-Turn-Around") - 1
+                && ngx_strncasecmp(h->key.data, (u_char *) "X-Turn-Around",
+                                   sizeof("X-Turn-Around") - 1) == 0)
+            {
+                ngx_log_error(NGX_LOG_INFO, c->log, 0,
+                              "X-Turn-Around header detected. Returning 418.");
+
+                // Set status code to 418
+                r->headers_out.status = 418;
+                // Finalize the request immediately with the 418 status
+                ngx_http_finalize_request(r, 418);
+                break; // Exit the header processing loop
+            }
+            // >>> END OF PROPOSED ADDITION <<<
+
             continue;
         }
 
